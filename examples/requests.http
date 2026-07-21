@@ -1,0 +1,92 @@
+@baseUrl = http://localhost:3000
+
+###
+POST {{baseUrl}}/devices
+Content-Type: application/json
+
+{
+  "id": "ring-0001",
+  "firmwareVersion": "1.3.0",
+  "hardwareRevision": "rev-c",
+  "supportedSensors": ["imu", "ppg", "temperature"]
+}
+
+###
+GET {{baseUrl}}/devices/ring-0001
+
+###
+POST {{baseUrl}}/sessions
+Content-Type: application/json
+
+{
+  "id": "ses-demo-1",
+  "studyId": "sleep-study-01",
+  "participantId": "p-anon-7",
+  "deviceId": "ring-0001",
+  "enabledSensors": ["imu", "ppg"]
+}
+
+###
+GET {{baseUrl}}/sessions/ses-demo-1
+
+###
+POST {{baseUrl}}/sync/batches
+Content-Type: application/json
+
+{
+  "batchId": "batch-xyz-1",
+  "deviceId": "ring-0001",
+  "sessionId": "ses-demo-1",
+  "readings": [
+    { "timestamp": "2026-01-01T12:00:00Z", "sensorType": "imu", "values": { "x": 0.01, "y": 0.02, "z": 0.98 } },
+    { "timestamp": "2026-01-01T12:00:01Z", "sensorType": "ppg", "values": { "bpm": 63 }, "qualityFlag": "good" }
+  ]
+}
+
+###
+POST {{baseUrl}}/sync/batches
+Content-Type: application/json
+
+{
+  "batchId": "batch-xyz-1",
+  "deviceId": "ring-0001",
+  "sessionId": "ses-demo-1",
+  "readings": [
+    { "timestamp": "2026-01-01T12:00:00Z", "sensorType": "imu", "values": { "x": 0.01, "y": 0.02, "z": 0.98 } }
+  ]
+}
+
+###
+POST {{baseUrl}}/sync/batches
+Content-Type: application/json
+
+{
+  "batchId": "batch-bad-sensor",
+  "deviceId": "ring-0001",
+  "sessionId": "ses-demo-1",
+  "readings": [
+    { "timestamp": "2026-01-01T12:00:02Z", "sensorType": "temperature", "values": { "celsius": 36.4 } }
+  ]
+}
+
+###
+POST {{baseUrl}}/sync/batches
+Content-Type: application/json
+
+{
+  "batchId": "batch-unknown-device",
+  "deviceId": "ring-does-not-exist",
+  "sessionId": "ses-demo-1",
+  "readings": [
+    { "timestamp": "2026-01-01T12:00:02Z", "sensorType": "imu", "values": { "x": 0, "y": 0, "z": 1 } }
+  ]
+}
+
+###
+GET {{baseUrl}}/sessions/ses-demo-1/readings
+
+###
+GET {{baseUrl}}/sessions/ses-demo-1/readings?sensor_type=ppg
+
+###
+GET {{baseUrl}}/sessions/ses-demo-1/export
